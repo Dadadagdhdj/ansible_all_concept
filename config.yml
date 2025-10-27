@@ -1,0 +1,51 @@
+- name: install nginx.php,mysql-onremote aerver
+  hosts: localhost
+  become: true
+  connection: local
+  vars:
+     meport: 90
+     mepath: /var/www/html/myweb
+  tasks:
+   - name: APt update
+     shell: apt update -y
+     when: ansible_facts['distribution'] == 'Debian'
+   - name: Dnf update
+     shell: dnf update -y
+     when: ansible_facts['distribution'] == 'Amazon'
+   - name: Install nginx
+     apt:
+      name: "{{ item }}"
+      state: present
+     with_items:
+       - nginx
+       - php
+       - php8.3-fpm
+       - mariadb-server
+     when: ansible_facts['distribution'] == 'Debian'
+   - name: Start nginx
+     service:
+      name: "{{ item }}"
+      state: started
+     loop:
+       - nginx
+       - php8.3-fpm
+       - mariadb
+     when: ansible_facts['distribution'] == 'Debian'
+   - name: makee dir
+     file: 
+      name: /var/www/html/myweb
+      state: directory  
+   - name: Copying files
+     copy:
+       src: ./index.html
+       dest: /var/www/html/myweb
+     when: ansible_os_family == 'Debian'
+   - name: to change configration
+     template:
+       src: ./myconfig
+       dest: /etc/nginx/sites-enabled/default.config
+   - name: reaload nginx
+     service:
+       name: nginx
+       state: reloaded
+       

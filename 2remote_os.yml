@@ -1,0 +1,29 @@
+- name: install nginx.php,mysql-onremote aerver
+  hosts: webserver
+  become: true
+  tasks:
+   - name: APt update
+     shell: apt update -y
+     when: ansible_os_family == 'Debian'
+   - name: Dnf update
+     shell: dnf update -y
+     when: ansible_os_family == 'RedHat'
+   - name: Install nginx
+     apt:
+      name: "{{ item }}"
+      state: present
+     with_items:
+       - nginx
+       - php
+       - php8.3-fpm
+       - mariadb-server
+     when: ansible_os_family == 'Debian'
+   - name: Start nginx
+     service:
+      name: "{{ item }}"
+      state: started
+     loop:
+       - nginx
+       - php8.3-fpm
+       - mariadb
+     when: ansible_os_family == 'Debian'

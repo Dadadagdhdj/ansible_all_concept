@@ -1,0 +1,53 @@
+- name: Installing Nginx, PHP, and MariaDB
+  hosts: webserver
+  become: true
+  tasks:
+    - name: Update packages on Debian
+      shell: apt update -y
+      when: ansible_os_family == "Debian"
+
+    - name: Install packages on Debian
+      apt:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - nginx
+        - php
+        - php8.3-fpm
+        - mariadb-server
+      when: ansible_os_family == "Debian"
+
+    - name: Start services on Debian
+      service:
+        name: "{{ item }}"
+        state: started
+      loop:
+        - nginx
+        - php8.3-fpm
+        - mariadb
+      when: ansible_os_family == "Debian"
+
+    - name: Update packages on Amazon Linux / RedHat
+      shell: dnf update -y
+      when: ansible_os_family == "RedHat"
+
+    - name: Install packages on Amazon Linux / RedHat
+      dnf:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - nginx
+        - php
+        - php-fpm
+        - mariadb105-server
+      when: ansible_os_family == "RedHat"
+
+    - name: Start services on Amazon Linux / RedHat
+      service:
+        name: "{{ item }}"
+        state: started
+      loop:
+        - nginx
+        - php-fpm
+        - mariadb
+      when: ansible_os_family == "RedHat"
